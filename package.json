@@ -1,0 +1,50 @@
+{
+  "name": "@utils/base",
+  "version": "0.1.0",
+  "description": "Administració amb instàncies per a les eines d'utils.cat",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "compartit/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.tsx",
+    "./base.css": "./src/base.css"
+  },
+  "scripts": {
+    "dev": "vite exemple",
+    "build": "vite build exemple",
+    "tipus": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "prova": "vitest run"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "peerDependencies": {
+    "@utils/estil": ">=0.1.0",
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
