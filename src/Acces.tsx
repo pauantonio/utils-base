@@ -1,15 +1,16 @@
-import { Boto, Camp } from '@utils/estil'
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Boto, Camp, MenuOpcions, Opcio } from '@utils/estil'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { MAX_NOM, NOM_ROL, paraules, rolsDe, type Definicio, type Rol } from '../comu/definicio'
 import { fes, useDades, useEnviament } from './crida'
 import {
   Accio,
   Carregant,
   Confirma,
-  Dialeg,
   EnllacNou,
+  FullFormulari,
   NoArriba,
   PinNou,
+  Seccio,
   useNota,
   quan,
 } from './peces'
@@ -60,13 +61,19 @@ function TriaRol({
   const nom = useId()
   return (
     <fieldset className="ub-tria">
-      <legend>Què hi podrà fer</legend>
+      <legend className="ut-apartat">Què hi podrà fer</legend>
       {rolsDe(definicio).map((rol) => (
         <label key={rol}>
-          <input type="radio" name={nom} checked={rol === valor} onChange={() => canvia(rol)} />
+          <input
+            type="radio"
+            className="ut-check"
+            name={nom}
+            checked={rol === valor}
+            onChange={() => canvia(rol)}
+          />
           <span>
-            <strong>{NOM_ROL[rol]}</strong>
-            <span className="ub-detall">{queFa(rol, definicio)}</span>
+            <span className="ut-fort">{NOM_ROL[rol]}</span>
+            <span className="ut-detall">{queFa(rol, definicio)}</span>
           </span>
         </label>
       ))}
@@ -83,9 +90,16 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
   const [nom, setNom] = useState('')
   const [rol, setRol] = useState<Rol>('administracio')
   const enviament = useEnviament()
-  const formulari = useId()
+  const primer = useRef<HTMLInputElement>(null)
 
-  if (!dades) return error ? <NoArriba missatge={error.message} /> : <Carregant />
+  if (!dades)
+    return error ? (
+      <main className="ub-cos">
+        <NoArriba missatge={error.message} />
+      </main>
+    ) : (
+      <Carregant />
+    )
 
   const obre = (nou: Obert) => {
     enviament.setError('')
@@ -107,133 +121,128 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
       await recarrega()
     })
 
-  const convida = (esdeveniment: FormEvent) => {
-    esdeveniment.preventDefault()
-    void envia<{ convit: string }>('convida', { nom, rol }, ({ convit }) => (
-      <EnllacNou convit={convit} nom={nom.trim()} />
-    ))
-  }
-
   const comu = { enviant: enviament.enviant, error: enviament.error, tanca }
 
   return (
-    <div className="ub-cos">
+    <main className="ub-cos">
       {nota}
 
-      <h2>Gent amb compte</h2>
-      <p className="ub-detall">
-        Cadascú hi entra amb el seu nom, i al registre hi queda què ha fet. Qui convides tria la
-        contrasenya amb un enllaç, sense correu.
-      </p>
-      {dades.persones.length > 0 && (
-        <ul className="ut-llista">
-          {dades.persones.map((persona) => (
-            <li key={persona.id}>
-              <div>
-                <h3>
-                  {persona.nom}
-                  {persona.jo && ' (tu)'}
-                </h3>
-                <p className="ub-detall">
-                  {NOM_ROL[persona.rol]} · {persona.usuari}
-                </p>
-                <div className="ub-enllacos">
-                  <Accio onClick={() => obre({ que: 'rol', persona })}>Canvia el rol</Accio>
+      <Seccio
+        titol="Gent amb compte"
+        detall="Cadascú hi entra amb el seu nom, i al registre hi queda què ha fet. Qui convides tria la contrasenya amb un enllaç, sense correu."
+      >
+        {dades.persones.length > 0 && (
+          <ul className="ut-llista ut-llista--tancada">
+            {dades.persones.map((persona) => (
+              <li key={persona.id} className="ut-fila">
+                <div className="ut-fila__text">
+                  <span className="ut-fort">
+                    {persona.nom}
+                    {persona.jo && ' (tu)'}
+                  </span>
+                  <span className="ut-detall">
+                    {NOM_ROL[persona.rol]} · {persona.usuari}
+                  </span>
+                </div>
+                <MenuOpcions nom={`Opcions de ${persona.nom}`}>
+                  <Opcio onClick={() => obre({ que: 'rol', persona })}>Canvia el rol</Opcio>
                   {persona.contrasenya && !persona.jo && (
-                    <Accio onClick={() => obre({ que: 'contrasenya', persona })}>
-                      Contrasenya oblidada
-                    </Accio>
-                  )}
-                  <Accio onClick={() => obre({ que: 'treu', persona })}>Treu l'accés</Accio>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Boto onClick={() => obre({ que: 'convida' })}>Convida algú</Boto>
-
-      {dades.convits.length > 0 && (
-        <>
-          <h2>Enllaços per fer servir</h2>
-          <ul className="ut-llista">
-            {dades.convits.map((convit) => (
-              <li key={convit.id}>
-                <div>
-                  <h3>{convit.nom}</h3>
-                  <p className="ub-detall">
-                    {convit.rol ? NOM_ROL[convit.rol] : 'Contrasenya nova'} · caduca el{' '}
-                    {quan(convit.caduca)}
-                  </p>
-                  <div className="ub-enllacos">
-                    <Accio
-                      disabled={enviament.enviant}
-                      onClick={() =>
-                        void envia('anulla-convit', { id: convit.id }, () => (
-                          <p>L'enllaç de {convit.nom} ja no val.</p>
-                        ))
-                      }
+                    <Opcio
+                      detall="Si no la recorda"
+                      onClick={() => obre({ que: 'contrasenya', persona })}
                     >
-                      Anul·la'l
-                    </Accio>
-                  </div>
-                </div>
+                      Refés la contrasenya
+                    </Opcio>
+                  )}
+                  <Opcio perill onClick={() => obre({ que: 'treu', persona })}>
+                    Treu l'accés
+                  </Opcio>
+                </MenuOpcions>
               </li>
             ))}
           </ul>
-        </>
+        )}
+        <Boto onClick={() => obre({ que: 'convida' })}>Convida algú</Boto>
+      </Seccio>
+
+      {dades.convits.length > 0 && (
+        <Seccio titol="Enllaços per fer servir">
+          <ul className="ut-llista ut-llista--tancada">
+            {dades.convits.map((convit) => (
+              <li key={convit.id} className="ut-fila">
+                <div className="ut-fila__text">
+                  <span className="ut-fort">{convit.nom}</span>
+                  <span className="ut-detall">
+                    {convit.rol ? NOM_ROL[convit.rol] : 'Contrasenya nova'} · caduca el{' '}
+                    {quan(convit.caduca)}
+                  </span>
+                </div>
+                <Accio
+                  aria-label={`Anul·la l'enllaç de ${convit.nom}`}
+                  disabled={enviament.enviant}
+                  onClick={() =>
+                    void envia('anulla-convit', { id: convit.id }, () => (
+                      <p>L'enllaç de {convit.nom} ja no val.</p>
+                    ))
+                  }
+                >
+                  Anul·la'l
+                </Accio>
+              </li>
+            ))}
+          </ul>
+        </Seccio>
       )}
 
-      <h2>PIN</h2>
-      <p className="ub-detall">
-        {dades.pin
-          ? `Qui el té ho pot canviar tot, menys decidir qui hi entra. Al registre hi surt com a «PIN ${p.del}», sense nom.`
-          : "Ara només s'hi entra amb un compte. Un PIN el pot compartir més d'una persona, però no se sap qui ha fet què."}
-      </p>
-      <div className="ub-botons">
-        <Boto segon onClick={() => obre({ que: 'pin' })}>
-          {dades.pin ? 'Fes un PIN nou' : 'Posa-hi un PIN'}
-        </Boto>
-        {dades.pin && <Accio onClick={() => obre({ que: 'treu-pin' })}>Treu el PIN</Accio>}
-      </div>
+      <Seccio
+        titol="PIN"
+        detall={
+          dades.pin
+            ? `Qui el té ho pot canviar tot, menys decidir qui hi entra. Al registre hi surt com a «PIN ${p.del}», sense nom.`
+            : "Ara només s'hi entra amb un compte. Un PIN el pot compartir més d'una persona, però no se sap qui ha fet què."
+        }
+      >
+        <div className="ub-botons">
+          <Boto segon onClick={() => obre({ que: 'pin' })}>
+            {dades.pin ? 'Fes un PIN nou' : 'Posa-hi un PIN'}
+          </Boto>
+          {dades.pin && <Accio onClick={() => obre({ que: 'treu-pin' })}>Treu el PIN</Accio>}
+        </div>
+      </Seccio>
 
       {obert?.que === 'convida' && (
-        <Dialeg
+        <FullFormulari
           titol="Convida algú"
+          si="Fes l'enllaç"
+          enviant={enviament.enviant}
+          focus={primer}
           tanca={tanca}
-          accions={
-            <>
-              <Boto segon onClick={tanca}>
-                Deixa-ho
-              </Boto>
-              <Boto type="submit" form={formulari} disabled={enviament.enviant}>
-                Fes l'enllaç
-              </Boto>
-            </>
+          envia={() =>
+            void envia<{ convit: string }>('convida', { nom, rol }, ({ convit }) => (
+              <EnllacNou convit={convit} nom={nom.trim()} />
+            ))
           }
         >
-          <form id={formulari} className="ub-formulari" onSubmit={convida}>
-            <Camp etiqueta="Nom" error={enviament.error || undefined}>
-              {(camp) => (
-                <input
-                  {...camp}
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                  maxLength={MAX_NOM}
-                  required
-                  autoFocus
-                  autoComplete="off"
-                />
-              )}
-            </Camp>
-            <TriaRol definicio={definicio} valor={rol} canvia={setRol} />
-          </form>
-        </Dialeg>
+          <Camp etiqueta="Nom" error={enviament.error || undefined}>
+            {(camp) => (
+              <input
+                {...camp}
+                ref={primer}
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                maxLength={MAX_NOM}
+                required
+                autoComplete="off"
+              />
+            )}
+          </Camp>
+          <TriaRol definicio={definicio} valor={rol} canvia={setRol} />
+        </FullFormulari>
       )}
       {obert?.que === 'rol' && (
         <Confirma
           {...comu}
-          titol={`El rol de ${obert.persona.nom}`}
+          titol={`Canvia el rol de ${obert.persona.nom}`}
           si="Canvia'l"
           confirma={() =>
             void envia('canvia-rol', { persona: obert.persona.id, rol }, () => (
@@ -249,8 +258,8 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
       {obert?.que === 'contrasenya' && (
         <Confirma
           {...comu}
-          titol="Fem un enllaç?"
-          si="Sí, fes-lo"
+          titol="Fer un enllaç?"
+          si="Fes-lo"
           confirma={() =>
             void envia<{ convit: string }>(
               'contrasenya',
@@ -268,8 +277,9 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
       {obert?.que === 'treu' && (
         <Confirma
           {...comu}
-          titol={`Traiem ${obert.persona.nom}?`}
-          si="Sí, treu l'accés"
+          titol={`Treure l'accés a ${obert.persona.nom}?`}
+          si="Treu-l'hi"
+          perill
           confirma={() =>
             void envia('treu', { persona: obert.persona.id }, () => (
               <p>{obert.persona.nom} ja no hi pot entrar.</p>
@@ -285,8 +295,8 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
       {obert?.que === 'pin' && (
         <Confirma
           {...comu}
-          titol={dades.pin ? 'Fem un PIN nou?' : 'Hi posem un PIN?'}
-          si={dades.pin ? 'Sí, un de nou' : "Sí, posa-l'hi"}
+          titol={dades.pin ? 'Fer un PIN nou?' : 'Posar-hi un PIN?'}
+          si={dades.pin ? 'Fes-ne un' : "Posa-l'hi"}
           confirma={() => void envia<{ pin: string }>('pin', {}, ({ pin }) => <PinNou pin={pin} />)}
         >
           <p>
@@ -299,8 +309,8 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
       {obert?.que === 'treu-pin' && (
         <Confirma
           {...comu}
-          titol="Traiem el PIN?"
-          si="Sí, treu-lo"
+          titol="Treure el PIN?"
+          si="Treu-lo"
           confirma={() =>
             void envia('pin', { treu: true }, () => <p>Ara només s'hi entra amb un compte.</p>)
           }
@@ -308,6 +318,6 @@ export function Acces({ definicio, instancia }: { definicio: Definicio; instanci
           <p>Només s'hi podrà entrar amb un compte. Qui hi hagi entrat amb el PIN en sortirà.</p>
         </Confirma>
       )}
-    </div>
+    </main>
   )
 }

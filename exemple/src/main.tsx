@@ -40,12 +40,14 @@ function useCartell(adreca: string) {
 function Cartell({ adreca }: { adreca: string }) {
   const { dades, error } = useCartell(adreca)
   return (
-    <main className="ub-cos">
-      <h1 className="ut-nom" style={{ fontSize: '3rem' }}>
-        {error || (dades && (dades.obert ? dades.text : 'Ara és tancat'))}
-      </h1>
-      {dades && <p className="ub-detall">{dades.nom}</p>}
-    </main>
+    <div className="ub-pagina">
+      <main className="ub-sola">
+        <h1 className="ut-titol">
+          {error || (dades && (dades.obert ? dades.text : 'Ara és tancat'))}
+        </h1>
+        {dades && <p className="ut-detall">{dades.nom}</p>}
+      </main>
+    </div>
   )
 }
 
@@ -55,9 +57,9 @@ function EditaCartell({ instancia, sessio }: PropsDePagina) {
   const [fet, setFet] = useState(false)
   if (!dades)
     return (
-      <div className="ub-cos">
+      <main className="ub-cos">
         <p>{error || 'Un moment…'}</p>
-      </div>
+      </main>
     )
 
   const desa = (cos: object) =>
@@ -69,8 +71,8 @@ function EditaCartell({ instancia, sessio }: PropsDePagina) {
       (e: Error) => setError(e.message),
     )
   return (
-    <div className="ub-cos">
-      <h2>El cartell</h2>
+    <main className="ub-cos">
+      <h2 className="ut-seccio">El cartell</h2>
       {error ? <Avis error>{error}</Avis> : fet && <Avis>Desat.</Avis>}
       <Casella
         checked={dades.obert}
@@ -100,10 +102,10 @@ function EditaCartell({ instancia, sessio }: PropsDePagina) {
               />
             )}
           </Camp>
-          <Boto type="submit">Desa'l</Boto>
+          <Boto type="submit">Desa</Boto>
         </form>
       )}
-    </div>
+    </main>
   )
 }
 
@@ -127,12 +129,14 @@ createRoot(document.getElementById('arrel')!).render(
     ) : adreca ? (
       <Cartell adreca={adreca} />
     ) : (
-      <main className="ub-cos">
-        <h1 className="ut-nom">utils-base</h1>
-        <p>
-          Comença per <a href="/gestio">la gestió</a>. El PIN mestre és «mestre-de-prova».
-        </p>
-      </main>
+      <div className="ub-pagina">
+        <main className="ub-sola">
+          <h1 className="ut-titol">utils-base</h1>
+          <p>
+            Comença per <a href="/gestio">la gestió</a>. El PIN mestre és «mestre-de-prova».
+          </p>
+        </main>
+      </div>
     )}
   </StrictMode>,
 )

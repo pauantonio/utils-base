@@ -100,7 +100,7 @@ export function Entrada({
           {error && <Avis error>{error}</Avis>}
         </>
       )}
-      <Boto type="submit" disabled={enviant}>
+      <Boto type="submit" ocupat={enviant}>
         {enviant ? 'Entrant…' : 'Entra'}
       </Boto>
       {pin && comptes && (
@@ -114,7 +114,7 @@ export function Entrada({
         </Accio>
       )}
       {!ambPin && (
-        <p className="ub-detall">
+        <p className="ut-detall">
           Si no recordes la contrasenya, demana un enllaç nou a qui et va convidar.
         </p>
       )}

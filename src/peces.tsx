@@ -1,32 +1,55 @@
-import { Avis, Boto, Camp, Casella, Signatura } from '@utils/estil'
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import type { Sessio } from './crida'
+import { Avis, Boto, Camp, Casella, Full, Signatura } from '@utils/estil'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { fes, missatgeDe, type Sessio } from './crida'
 
-/** Una pàgina amb títol a dalt i la signatura a baix */
+/** Una pàgina sencera. Si només diu o demana una cosa, `sola` la posa al mig. */
 export function Pagina({
   titol,
   enllacos,
   detall,
+  sola,
   eina,
   children,
 }: {
   titol: string
   enllacos?: ReactNode
   detall?: ReactNode
+  sola?: boolean
   eina: string
   children: ReactNode
 }) {
   useEffect(() => {
     document.title = `${titol} · utils/${eina}`
   }, [titol, eina])
+  const barra = enllacos && <nav className="ut-barra ub-barra">{enllacos}</nav>
   return (
     <div className="ub-pagina">
-      <header className="ub-cap">
-        {enllacos && <nav className="ub-enllacos">{enllacos}</nav>}
-        <h1 className="ut-nom">{titol}</h1>
-        {detall && <p className="ub-detall">{detall}</p>}
-      </header>
-      {children}
+      {sola ? (
+        <>
+          {barra}
+          <main className="ub-sola">
+            <h1 className="ut-titol">{titol}</h1>
+            {children}
+          </main>
+        </>
+      ) : (
+        <>
+          <header className="ub-cap">
+            {barra}
+            <h1 className="ut-titol">{titol}</h1>
+            {detall && <p className="ut-detall">{detall}</p>}
+          </header>
+          {children}
+        </>
+      )}
       <footer className="ub-peu">
         <Signatura eina={eina} />
       </footer>
@@ -34,20 +57,44 @@ export function Pagina({
   )
 }
 
+export function Seccio({
+  titol,
+  detall,
+  children,
+}: {
+  titol: string
+  detall?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="ub-seccio">
+      <div>
+        <h2 className="ut-seccio">{titol}</h2>
+        {detall && <p className="ut-detall">{detall}</p>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
 export const Carregant = () => <div className="ub-carregant" role="status" aria-label="Carregant" />
 
 export function NoArriba({ missatge }: { missatge: string }) {
   return (
-    <div className="ub-cos">
-      <Avis error>{missatge}</Avis>
+    <>
+      <p role="alert">{missatge}</p>
       <Boto onClick={() => window.location.reload()}>Torna-ho a provar</Boto>
-    </div>
+    </>
   )
 }
 
-/** Un botó que sembla un enllaç, per a les accions petites d'una fila */
+/** Un botó que sembla un enllaç */
 export const Accio = (props: ComponentProps<'button'>) => (
-  <button type="button" {...props} className="ub-accio" />
+  <button type="button" {...props} className="ut-enllac" />
+)
+
+export const Surt = ({ fet }: { fet: () => unknown }) => (
+  <Accio onClick={() => void fes('surt').then(fet, (e) => alert(missatgeDe(e)))}>Surt</Accio>
 )
 
 /** El que acaba de passar. Pot portar un PIN o un enllaç que no es tornaran a veure. */
@@ -58,12 +105,8 @@ export function Nota({ error, children }: { error?: boolean; children: ReactNode
     void ref.current?.scrollIntoView({ block: 'center' })
   }, [])
   return (
-    <div
-      ref={ref}
-      className={`ut-avis ub-nota${error ? ' ut-avis--error' : ''}`}
-      role={error ? 'alert' : 'status'}
-    >
-      {children}
+    <div ref={ref} className="ub-nota">
+      <Avis error={error}>{children}</Avis>
     </div>
   )
 }
@@ -104,63 +147,26 @@ export function EnllacNou({ convit, nom }: { convit: string; nom: string }) {
       </p>
       <div className="ub-copia">
         <input
+          className="ut-entrada"
           ref={camp}
           readOnly
           value={adreca}
           aria-label={`Enllaç per a ${nom}`}
           onFocus={(e) => e.target.select()}
         />
-        <Boto onClick={copia}>{copiat ? 'Copiat' : "Copia'l"}</Boto>
+        <Boto segon onClick={copia}>
+          {copiat ? 'Copiat' : "Copia'l"}
+        </Boto>
       </div>
     </>
   )
 }
 
-/** Escapada i un clic a fora el tanquen, com qualsevol resposta que no canvia res */
-export function Dialeg({
-  titol,
-  tanca,
-  accions,
-  children,
-}: {
-  titol: string
-  tanca: () => void
-  /** La primera rep el focus: ha de ser la que no fa res */
-  accions: ReactNode
-  children: ReactNode
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const idTitol = useId()
-  useEffect(() => {
-    const dialeg = ref.current
-    dialeg?.showModal()
-    return () => dialeg?.close()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      className="ub-dialeg"
-      aria-labelledby={idTitol}
-      onCancel={(e) => {
-        e.preventDefault()
-        tanca()
-      }}
-      onMouseDown={(e) => e.target === ref.current && tanca()}
-    >
-      <div className="ub-dialeg__dins">
-        <h2 id={idTitol} className="ut-nom">
-          {titol}
-        </h2>
-        {children}
-        <div className="ub-dialeg__accions">{accions}</div>
-      </div>
-    </dialog>
-  )
-}
-
+/** Un full que pregunta. El focus va a la resposta que no canvia res. */
 export function Confirma({
   titol,
   si,
+  perill,
   enviant,
   error,
   confirma,
@@ -169,22 +175,26 @@ export function Confirma({
 }: {
   titol: string
   si: string
+  /** No es pot desfer del tot */
+  perill?: boolean
   enviant: boolean
   error: string
   confirma: () => void
   tanca: () => void
   children: ReactNode
 }) {
+  const deixa = useRef<HTMLButtonElement>(null)
   return (
-    <Dialeg
+    <Full
       titol={titol}
-      tanca={tanca}
+      onTanca={tanca}
+      focus={deixa}
       accions={
         <>
-          <Boto segon onClick={tanca}>
+          <Boto segon ref={deixa} onClick={tanca}>
             Deixa-ho
           </Boto>
-          <Boto onClick={confirma} disabled={enviant}>
+          <Boto perill={perill} onClick={confirma} ocupat={enviant}>
             {si}
           </Boto>
         </>
@@ -192,7 +202,59 @@ export function Confirma({
     >
       {children}
       {error && <Avis error>{error}</Avis>}
-    </Dialeg>
+    </Full>
+  )
+}
+
+/** Un full amb un formulari. `focus` és el primer camp. */
+export function FullFormulari({
+  titol,
+  si,
+  enviant,
+  atura,
+  focus,
+  envia,
+  tanca,
+  children,
+}: {
+  titol: string
+  si: string
+  enviant: boolean
+  /** Encara no es pot enviar */
+  atura?: boolean
+  focus: RefObject<HTMLInputElement | null>
+  envia: () => void
+  tanca: () => void
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <Full
+      titol={titol}
+      onTanca={tanca}
+      focus={focus}
+      accions={
+        <>
+          <Boto segon onClick={tanca}>
+            Deixa-ho
+          </Boto>
+          <Boto type="submit" form={id} ocupat={enviant} disabled={atura}>
+            {si}
+          </Boto>
+        </>
+      }
+    >
+      <form
+        id={id}
+        className="ub-formulari"
+        onSubmit={(esdeveniment) => {
+          esdeveniment.preventDefault()
+          envia()
+        }}
+      >
+        {children}
+      </form>
+    </Full>
   )
 }
 

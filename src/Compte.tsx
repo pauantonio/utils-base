@@ -2,7 +2,7 @@ import { Boto, Camp } from '@utils/estil'
 import { useState, type FormEvent } from 'react'
 import { MIN_CONTRASENYA } from '../comu/definicio'
 import { fes, useEnviament, type Sessio } from './crida'
-import { CampNova, Nota, UsuariPerAlGestor } from './peces'
+import { CampNova, Nota, Seccio, UsuariPerAlGestor } from './peces'
 
 /** Canviar la contrasenya pròpia */
 export function Compte({ persona }: { persona: NonNullable<Sessio['persona']> }) {
@@ -23,11 +23,14 @@ export function Compte({ persona }: { persona: NonNullable<Sessio['persona']> })
   }
 
   return (
-    <>
-      <h2>El teu compte</h2>
-      <p className="ub-detall">
-        {persona.nom}. El teu nom d'usuari és <strong>{persona.usuari}</strong>.
-      </p>
+    <Seccio
+      titol="El teu compte"
+      detall={
+        <>
+          {persona.nom}. El teu nom d'usuari és <strong>{persona.usuari}</strong>.
+        </>
+      }
+    >
       {fet && (
         <Nota>
           <p>
@@ -60,10 +63,10 @@ export function Compte({ persona }: { persona: NonNullable<Sessio['persona']> })
           valor={nova}
           canvia={setNova}
         />
-        <Boto segon type="submit" disabled={enviant}>
-          Canvia-la
+        <Boto segon type="submit" ocupat={enviant}>
+          {enviant ? 'Canviant-la…' : 'Canvia-la'}
         </Boto>
       </form>
-    </>
+    </Seccio>
   )
 }

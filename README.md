@@ -28,7 +28,7 @@ Els comptes no tenen correu. Qui convida passa un enllaç, que serveix un sol co
 
 ## Posar-la en una eina
 
-La plantilla, amb `--dades`, ja porta el que hi ha d'haver abans: Neon, Drizzle i `@utils/estil`. Cal Node 22.18 o posterior.
+La plantilla, amb `--dades`, ja porta el que hi ha d'haver abans: Neon, Drizzle i `@utils/estil`, que ha de ser la 0.3 o posterior. Cal Node 22.18.
 
 ```sh
 git submodule add https://github.com/pauantonio/utils-base.git compartit/base
@@ -102,6 +102,23 @@ rutaDeBase(location.pathname) ? (
 ```
 
 A Vercel hi ha d'haver `PIN_MESTRE` el primer cop que es desplega. Després es canvia a `/gestio`, i la variable es pot esborrar. Si la previsualització no té una branca pròpia de la base de dades, `migra.mjs --nomes-produccio`.
+
+## Les pàgines del panell
+
+Cadascuna és un component que rep la instància i qui hi ha entrat. La base hi posa la barra, el títol i les pestanyes, i la pàgina, el contingut:
+
+```tsx
+function Preus({ instancia, sessio }: PropsDePagina) {
+  return (
+    <main className="ub-cos">
+      <h2 className="ut-seccio">Preus</h2>
+      …
+    </main>
+  )
+}
+```
+
+`ub-cos` és la columna i `ub-formulari`, l'amplada dels formularis. La resta són peces d'`utils-estil`.
 
 ## A les funcions de l'eina
 

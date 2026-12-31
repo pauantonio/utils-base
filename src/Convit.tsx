@@ -10,7 +10,7 @@ import {
 } from '../comu/definicio'
 import { fes, useEnviament, type ErrorDeBase } from './crida'
 import { Entrada } from './Entrada'
-import { Accio, CampNova, Carregant, Pagina, UsuariPerAlGestor } from './peces'
+import { Accio, CampNova, Carregant, NoArriba, Pagina, UsuariPerAlGestor } from './peces'
 
 interface Dades {
   tipus: 'acces' | 'mestre' | 'contrasenya'
@@ -56,13 +56,13 @@ export function Convit({ definicio, eina }: { definicio: Definicio; eina: string
       <Pagina
         titol={problema.estat === 410 ? 'Aquest enllaç ja no val' : 'No ha anat bé'}
         eina={eina}
+        sola
       >
-        <div className="ub-cos">
+        {problema.estat === 410 ? (
           <p>{problema.message}</p>
-          {problema.estat !== 410 && (
-            <Boto onClick={() => window.location.reload()}>Torna-ho a provar</Boto>
-          )}
-        </div>
+        ) : (
+          <NoArriba missatge={problema.message} />
+        )}
       </Pagina>
     )
   if (!dades) return <Carregant />
@@ -88,26 +88,24 @@ export function Convit({ definicio, eina }: { definicio: Definicio; eina: string
 
   if (dades.tipus === 'contrasenya')
     return (
-      <Pagina titol="Tria una contrasenya nova" eina={eina}>
-        <div className="ub-cos">
-          <p>
-            És per al compte de {dades.nom}. El nom d'usuari és <strong>{dades.usuari}</strong>.
-          </p>
-          <form
-            className="ub-formulari"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void accepta({ contrasenya })
-            }}
-          >
-            <UsuariPerAlGestor usuari={dades.usuari ?? ''} />
-            {campContrasenya}
-            {error && <Avis error>{error}</Avis>}
-            <Boto type="submit" disabled={enviant}>
-              Desa-la i entra
-            </Boto>
-          </form>
-        </div>
+      <Pagina titol="Tria una contrasenya nova" eina={eina} sola>
+        <p>
+          És per al compte de {dades.nom}. El nom d'usuari és <strong>{dades.usuari}</strong>.
+        </p>
+        <form
+          className="ub-formulari"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void accepta({ contrasenya })
+          }}
+        >
+          <UsuariPerAlGestor usuari={dades.usuari ?? ''} />
+          {campContrasenya}
+          {error && <Avis error>{error}</Avis>}
+          <Boto type="submit" ocupat={enviant}>
+            {enviant ? 'Desant-la…' : 'Desa-la i entra'}
+          </Boto>
+        </form>
       </Pagina>
     )
 
@@ -118,76 +116,74 @@ export function Convit({ definicio, eina }: { definicio: Definicio; eina: string
   }
 
   return (
-    <Pagina titol={dades.instancia ?? `Gestió de ${p.tots}`} eina={eina}>
-      <div className="ub-cos">
-        <p>
-          Hola, {dades.nom}. T'han donat accés a{' '}
-          {dades.tipus === 'mestre'
-            ? `la gestió de ${p.tots}.`
-            : `${p.aquest}, amb el rol: ${NOM_ROL[dades.rol!].toLowerCase()}.`}
-        </p>
+    <Pagina titol={dades.instancia ?? `Gestió de ${p.tots}`} eina={eina} sola>
+      <p>
+        Hola, {dades.nom}. T'han donat accés a{' '}
+        {dades.tipus === 'mestre'
+          ? `la gestió de ${p.tots}.`
+          : `${p.aquest}, amb el rol: ${NOM_ROL[dades.rol!].toLowerCase()}.`}
+      </p>
 
-        {actual === 'jo' && dades.jo && (
-          <>
-            <p>
-              Ja has entrat amb el compte de <strong>{dades.jo.nom}</strong> ({dades.jo.usuari}).
-            </p>
-            {error && <Avis error>{error}</Avis>}
-            <div className="ub-botons">
-              <Boto onClick={() => void accepta({})} disabled={enviant}>
-                Fes servir aquest compte
-              </Boto>
-              <Accio onClick={() => tria('nou')}>Fes-ne un de nou</Accio>
-            </div>
-          </>
-        )}
-
-        {actual === 'nou' && (
-          <form className="ub-formulari" onSubmit={crea}>
-            <Camp etiqueta="El teu nom" ajuda="El veurà la resta de gent que hi entra">
-              {(camp) => (
-                <input
-                  {...camp}
-                  value={nom}
-                  onChange={(e) => setNom(e.target.value)}
-                  maxLength={MAX_NOM}
-                  required
-                  autoComplete="name"
-                />
-              )}
-            </Camp>
-            <Camp etiqueta="Nom d'usuari" ajuda="Per entrar. Sense accents ni espais">
-              {(camp) => (
-                <input
-                  {...camp}
-                  value={usuari}
-                  onChange={(e) => setUsuari(e.target.value)}
-                  minLength={3}
-                  maxLength={30}
-                  required
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                />
-              )}
-            </Camp>
-            {campContrasenya}
-            {error && <Avis error>{error}</Avis>}
-            <Boto type="submit" disabled={enviant}>
-              Fes el compte
+      {actual === 'jo' && dades.jo && (
+        <>
+          <p>
+            Ja has entrat amb el compte de <strong>{dades.jo.nom}</strong> ({dades.jo.usuari}).
+          </p>
+          {error && <Avis error>{error}</Avis>}
+          <div className="ub-botons">
+            <Boto onClick={() => void accepta({})} ocupat={enviant}>
+              Fes servir aquest compte
             </Boto>
-            <Accio onClick={() => tria(dades.jo ? null : 'entra')}>Ja en tinc un</Accio>
-          </form>
-        )}
+            <Accio onClick={() => tria('nou')}>Fes-ne un de nou</Accio>
+          </div>
+        </>
+      )}
 
-        {actual === 'entra' && (
-          <>
-            <p>Entra amb el teu compte, i hi afegirem aquest accés.</p>
-            <Entrada pin={false} comptes etiquetaPin="" fet={mira} />
-            <Accio onClick={() => tria('nou')}>No en tinc cap</Accio>
-          </>
-        )}
-      </div>
+      {actual === 'nou' && (
+        <form className="ub-formulari" onSubmit={crea}>
+          <Camp etiqueta="El teu nom" ajuda="El veurà la resta de gent que hi entra">
+            {(camp) => (
+              <input
+                {...camp}
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                maxLength={MAX_NOM}
+                required
+                autoComplete="name"
+              />
+            )}
+          </Camp>
+          <Camp etiqueta="Nom d'usuari" ajuda="Per entrar. Sense accents ni espais">
+            {(camp) => (
+              <input
+                {...camp}
+                value={usuari}
+                onChange={(e) => setUsuari(e.target.value)}
+                minLength={3}
+                maxLength={30}
+                required
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+            )}
+          </Camp>
+          {campContrasenya}
+          {error && <Avis error>{error}</Avis>}
+          <Boto type="submit" ocupat={enviant}>
+            {enviant ? 'Fent-lo…' : 'Fes el compte'}
+          </Boto>
+          <Accio onClick={() => tria(dades.jo ? null : 'entra')}>Ja en tinc un</Accio>
+        </form>
+      )}
+
+      {actual === 'entra' && (
+        <>
+          <p>Entra amb el teu compte, i hi afegirem aquest accés.</p>
+          <Entrada pin={false} comptes etiquetaPin="" fet={mira} />
+          <Accio onClick={() => tria('nou')}>No en tinc cap</Accio>
+        </>
+      )}
     </Pagina>
   )
 }

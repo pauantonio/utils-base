@@ -1,11 +1,12 @@
-import type { ComponentType } from 'react'
+import { Marcat } from '@utils/estil'
+import { useLayoutEffect, useRef, type ComponentType } from 'react'
 import { majuscula, paraules, potFer, type Rol } from '../comu/definicio'
 import { Acces } from './Acces'
 import { Compte } from './Compte'
-import { fes, missatgeDe, useDades, type Estat, type InstanciaVista, type Sessio } from './crida'
+import { useDades, type Estat, type InstanciaVista, type Sessio } from './crida'
 import { Entrada } from './Entrada'
 import type { PropsGestio } from './Gestio'
-import { Accio, Carregant, NoArriba, Pagina, hiHasEntrat } from './peces'
+import { Carregant, NoArriba, Pagina, Surt, hiHasEntrat } from './peces'
 import { Registre } from './Registre'
 
 export interface PropsDePagina {
@@ -32,6 +33,31 @@ const PROPIES = [
   { adreca: 'registre', nom: 'Registre', rol: 'propietat' },
 ] as const
 
+const enllac = (href: string, nom: string) => (
+  <a className="ut-enllac" href={href}>
+    {nom}
+  </a>
+)
+
+function Pestanyes({ totes }: { totes: { href: string; nom: string; actual: boolean }[] }) {
+  const ref = useRef<HTMLElement>(null)
+  // Cada pestanya torna a carregar la pàgina: al mòbil, la d'ara podria quedar fora de la vista
+  useLayoutEffect(() => {
+    ref.current
+      ?.querySelector('[aria-current]')
+      ?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }, [])
+  return (
+    <nav className="ut-pestanyes" aria-label="Panell" ref={ref}>
+      {totes.map(({ href, nom, actual }) => (
+        <a key={href} href={href} aria-current={actual ? 'page' : undefined}>
+          {actual ? <Marcat>{nom}</Marcat> : nom}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 /** /<instància>/admin: el marc. Les pàgines d'accés, registre i compte són les mateixes a totes les eines. */
 export function Panell({
   definicio,
@@ -49,11 +75,10 @@ export function Panell({
       <Pagina
         titol={error.estat === 404 ? `${majuscula(p.aquest)} no hi és` : 'No ha anat bé'}
         eina={eina}
+        sola
       >
         {error.estat === 404 ? (
-          <div className="ub-cos">
-            <p>Revisa l'enllaç: potser hi falta o hi sobra alguna lletra.</p>
-          </div>
+          <p>Revisa l'enllaç: potser hi falta o hi sobra alguna lletra.</p>
         ) : (
           <NoArriba missatge={error.message} />
         )}
@@ -68,42 +93,30 @@ export function Panell({
 
   if (!sessio)
     return (
-      <Pagina titol={instancia.nom} eina={eina}>
-        <div className="ub-cos">
-          {instancia.arxivada && <p>{arxivada}</p>}
-          <Entrada
-            instancia={instancia.adreca}
-            pin={estat.pin || instancia.arxivada}
-            comptes={estat.comptes}
-            etiquetaPin={instancia.arxivada ? 'PIN mestre' : `PIN ${p.del}`}
-            fet={recarrega}
-          />
-          {!instancia.arxivada && <a href={`/${instancia.adreca}`}>{obre}</a>}
-        </div>
+      <Pagina titol={instancia.nom} eina={eina} sola>
+        {instancia.arxivada && <p>{arxivada}</p>}
+        <Entrada
+          instancia={instancia.adreca}
+          pin={estat.pin || instancia.arxivada}
+          comptes={estat.comptes}
+          etiquetaPin={instancia.arxivada ? 'PIN mestre' : `PIN ${p.del}`}
+          fet={recarrega}
+        />
+        {!instancia.arxivada && enllac(`/${instancia.adreca}`, obre)}
       </Pagina>
     )
 
-  const surt = (
-    <Accio onClick={() => void fes('surt').then(recarrega, (e) => alert(missatgeDe(e)))}>
-      Surt
-    </Accio>
-  )
+  const surt = <Surt fet={recarrega} />
   const { rol } = sessio
   if (!rol)
     return (
-      <Pagina titol={instancia.nom} eina={eina} enllacos={surt}>
-        <div className="ub-cos">
-          <p>
-            {instancia.arxivada
-              ? arxivada
-              : `Has entrat com a ${sessio.qui}, però aquest compte no té accés a ${p.aquest}.`}
-          </p>
-          {sessio.persona && (
-            <a href="/gestio">
-              Mira {p.g('els teus', 'les teves')} {p.plural}
-            </a>
-          )}
-        </div>
+      <Pagina titol={instancia.nom} eina={eina} enllacos={surt} sola>
+        <p>
+          {instancia.arxivada
+            ? arxivada
+            : `Has entrat com a ${sessio.qui}, però aquest compte no té accés a ${p.aquest}.`}
+        </p>
+        {sessio.persona && enllac('/gestio', `Mira ${p.g('els teus', 'les teves')} ${p.plural}`)}
       </Pagina>
     )
 
@@ -122,8 +135,8 @@ export function Panell({
       eina={eina}
       enllacos={
         <>
-          {!instancia.arxivada && <a href={`/${instancia.adreca}`}>{obre}</a>}
-          {rol === 'mestre' && <a href="/gestio">{majuscula(p.tots)}</a>}
+          {!instancia.arxivada && enllac(`/${instancia.adreca}`, obre)}
+          {rol === 'mestre' && enllac('/gestio', majuscula(p.tots))}
           {surt}
         </>
       }
@@ -134,22 +147,18 @@ export function Panell({
       }
     >
       {pestanyes.length > 1 && (
-        <nav className="ub-pestanyes" aria-label="Panell">
-          {pestanyes.map(({ adreca: on, nom }) => (
-            <a
-              key={on}
-              href={`/${instancia.adreca}/admin${on && `/${on}`}`}
-              aria-current={on === adrecaActual ? 'page' : undefined}
-            >
-              <span className={on === adrecaActual ? 'ut-marcat' : undefined}>{nom}</span>
-            </a>
-          ))}
-        </nav>
+        <Pestanyes
+          totes={pestanyes.map(({ adreca: on, nom }) => ({
+            href: `/${instancia.adreca}/admin${on && `/${on}`}`,
+            nom,
+            actual: on === adrecaActual,
+          }))}
+        />
       )}
       {enCompte && sessio.persona ? (
-        <div className="ub-cos">
+        <main className="ub-cos">
           <Compte persona={sessio.persona} />
-        </div>
+        </main>
       ) : mostrada && 'Contingut' in mostrada ? (
         <mostrada.Contingut instancia={instancia} sessio={{ ...sessio, rol }} />
       ) : mostrada?.adreca === 'acces' ? (
@@ -157,9 +166,9 @@ export function Panell({
       ) : mostrada?.adreca === 'registre' ? (
         <Registre instancia={instancia.adreca} />
       ) : (
-        <div className="ub-cos">
+        <main className="ub-cos">
           <p>Aquesta pàgina no hi és, o no la pots veure.</p>
-        </div>
+        </main>
       )}
     </Pagina>
   )

@@ -1,145 +1,124 @@
 /* Les pantalles d'administració. Els colors, la lletra i les peces són de @utils/estil. */
 .ub-pagina {
-  --ub-vora: 1.25rem;
+  /* El contingut s'atura a 80rem */
+  --ub-vora: max(var(--marge), calc((100vw - 80rem) / 2));
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   overflow-wrap: break-word;
 }
-@media (min-width: 60rem) {
-  .ub-pagina {
-    /* Les línies van de banda a banda; el contingut s'atura a 80rem */
-    --ub-vora: max(3rem, calc((100vw - 80rem) / 2));
-  }
+.ub-pagina :is(.ut-barra, .ut-pestanyes) {
+  padding-inline: var(--ub-vora);
+  scroll-padding-inline: var(--ub-vora);
+}
+.ub-pagina p {
+  text-wrap: pretty;
+}
+.ub-barra {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 var(--e-5);
 }
 
 .ub-cap {
-  padding: 1.25rem var(--ub-vora) 1.5rem;
-  border-bottom: var(--linia);
+  padding-bottom: var(--e-4);
 }
-.ub-cap h1 {
-  margin-block: 0.25rem;
-  font-size: clamp(2.5rem, 1.5rem + 4.5vw, 5rem);
-  line-height: 0.95;
-  text-wrap: balance;
+.ub-cap > :not(.ub-barra) {
+  padding-inline: var(--ub-vora);
+}
+.ub-cap > h1 {
+  padding-block: var(--e-1);
 }
 .ub-peu {
   margin-top: auto;
-  padding: 1.25rem var(--ub-vora) 1.5rem;
-  border-top: var(--linia);
+  padding: var(--e-4) var(--ub-vora) var(--e-5);
+}
+@media (min-width: 60rem) {
+  .ub-cap > h1 {
+    padding-top: var(--e-3);
+  }
+  /* On hi ha lloc, la signatura va a dalt */
+  .ub-peu {
+    padding: 0;
+  }
+  .ub-peu .ut-signatura {
+    position: absolute;
+    top: 1rem;
+    right: var(--ub-vora);
+  }
 }
 
-.ub-cos {
+/* Una pàgina que només diu o demana una cosa */
+.ub-sola {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: start;
+  gap: var(--e-5);
+  width: min(100%, 36rem);
+  margin-inline: auto;
+  padding: var(--e-6) var(--marge);
+}
+
+/* El contingut, en una columna. Les pàgines de l'eina també la poden fer servir. */
+.ub-cos,
+.ub-seccio {
   display: grid;
   justify-items: start;
-  gap: 1.25rem;
-  padding: 1.5rem var(--ub-vora) 2.5rem;
-}
-.ub-cos--seguit {
-  padding-top: 0;
-}
-.ub-cos > * {
+  gap: var(--e-4);
   min-width: 0;
-  max-width: 44rem;
 }
-.ub-cos > .ut-llista,
-.ub-cos > .ub-nota {
+.ub-cos {
+  gap: var(--e-6);
+  width: min(100%, calc(48rem + 2 * var(--ub-vora)));
+  padding: var(--e-5) var(--ub-vora) var(--e-7);
+}
+.ub-cap + .ub-cos {
+  padding-top: var(--e-2);
+}
+.ub-seccio > div > h2 + p {
+  margin-top: var(--e-1);
+}
+.ub-seccio,
+.ub-cos .ut-llista,
+.ub-nota {
   width: 100%;
 }
-.ub-cos h2 {
-  margin: 0;
-  font-size: 1.625rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-.ub-cos > h2:not(:first-child) {
-  margin-top: 1.25rem;
-}
-.ub-cos > h2 + .ub-detall {
-  margin-top: -0.75rem;
-}
-.ub-cos h3 {
-  font-size: 1.375rem;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
 .ub-cos p {
-  text-wrap: pretty;
+  max-width: 36rem;
 }
-.ub-cos .ut-llista > li > div {
-  min-width: 0;
+.ub-cos .ut-fila .ut-boto-icona {
+  margin-right: -0.625rem;
 }
-
-.ub-detall {
-  color: var(--gris);
-  font-size: 1.0625rem;
-}
-
-/* Enllaços i accions petites: prou alts per tocar-los amb el dit */
-.ub-enllacos,
-.ub-botons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.125rem;
-}
-.ub-botons {
-  gap: 0.5rem 1.25rem;
-}
-.ub-enllacos a,
-.ub-accio {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 500 1.0625rem / 1.2 var(--lletra);
-  letter-spacing: inherit;
-  text-align: start;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-.ub-accio:disabled {
-  color: var(--gris);
-  cursor: default;
-}
-
-.ub-pestanyes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  padding: 0.5rem var(--ub-vora) 0.625rem;
-  border-bottom: var(--linia);
-}
-.ub-pestanyes a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.ub-cos a.ut-fila__text {
   text-decoration: none;
 }
-.ub-pestanyes a:hover {
+.ub-cos a.ut-fila__text:hover .ut-fort {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--vora);
+}
+.ub-botons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2) var(--e-5);
 }
 
 .ub-formulari {
   display: grid;
-  justify-items: start;
-  gap: 1.25rem;
-  width: min(100%, 24rem);
+  gap: var(--e-4);
+  width: min(100%, 22rem);
 }
-.ub-formulari > .ut-camp,
-.ub-formulari > .ub-nova,
-.ub-formulari > .ut-avis {
+.ub-formulari > :is(.ut-boto, .ut-enllac) {
+  justify-self: start;
+}
+.ut-full .ub-formulari {
   width: 100%;
+}
+.ub-nova {
+  display: grid;
+  gap: var(--e-1);
 }
 .ub-amagat {
   position: absolute;
@@ -148,112 +127,52 @@
   opacity: 0;
   pointer-events: none;
 }
-.ub-nova {
-  display: grid;
-  gap: 0.375rem;
-}
 
 .ub-tria {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--e-3);
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .ub-tria legend {
-  padding: 0 0 0.625rem;
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  padding: 0 0 var(--e-2);
 }
 .ub-tria label:has([type='radio']) {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: var(--e-3);
   cursor: pointer;
 }
-.ub-tria label strong {
-  display: block;
-}
-.ub-tria [type='radio'] {
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: 0;
-  appearance: none;
-  border: var(--linia);
-  border-radius: 50%;
-  background: var(--fons);
-}
-.ub-tria [type='radio']:checked {
-  background: radial-gradient(var(--tinta) 0 35%, var(--retolador, var(--groc)) 40%);
+.ub-tria label > span {
+  display: grid;
 }
 
-.ub-nota {
+/* Surten un sol cop: s'han de poder llegir en veu alta i triar d'un toc */
+.ub-nota .ut-avis > div {
   display: grid;
-  gap: 0.75rem;
+  flex: 1;
+  gap: var(--e-3);
+  min-width: 0;
 }
 .ub-pin {
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  user-select: all;
 }
 .ub-copia {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--e-2);
 }
-.ub-copia input {
+.ub-copia > input {
   flex: 1 1 14rem;
+  width: auto;
   min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.75rem;
-  border: var(--linia);
-  border-radius: 0;
-  background: var(--fons);
-  color: var(--tinta);
-  font: 500 1.0625rem / 1.2 var(--lletra);
   text-overflow: ellipsis;
-}
-
-.ub-registre > li {
-  flex-wrap: wrap;
-  gap: 0.125rem 1rem;
-}
-
-.ub-dialeg {
-  width: min(100vw - 2rem, 30rem);
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  border: var(--linia);
-  background: var(--fons);
-  color: var(--tinta);
-}
-.ub-dialeg::backdrop {
-  background: rgb(27 20 48 / 0.6);
-}
-.ub-dialeg__dins {
-  display: grid;
-  gap: 1.25rem;
-  padding: 1.5rem;
-}
-.ub-dialeg h2 {
-  margin: 0;
-  font-size: 2rem;
-  text-wrap: balance;
-}
-.ub-dialeg .ub-formulari {
-  width: 100%;
-}
-.ub-dialeg__accions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.ub-dialeg__accions > * {
-  flex: 1 1 auto;
 }
 
 .ub-carregant {
@@ -263,16 +182,11 @@
   place-items: center;
 }
 .ub-carregant::after {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 5px solid var(--retolador, var(--groc));
-  border-top-color: var(--tinta);
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 4px solid var(--fil);
+  border-top-color: var(--text);
   border-radius: 50%;
-  animation: ub-volta 1s linear infinite;
+  animation: ut-gira 1s linear infinite;
   content: '';
-}
-@keyframes ub-volta {
-  to {
-    transform: rotate(1turn);
-  }
 }
