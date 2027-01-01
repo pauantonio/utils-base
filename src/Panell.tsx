@@ -140,14 +140,14 @@ export function Panell({
       eina={eina}
       enllacos={
         <>
-          {!instancia.arxivada && enllac(`/${instancia.adreca}`, obre)}
+          {(!instancia.arxivada || definicio.arxivada) && enllac(`/${instancia.adreca}`, obre)}
           {rol === 'mestre' && enllac('/gestio', majuscula(p.tots))}
           {surt}
         </>
       }
       detall={
         instancia.arxivada
-          ? `${p.g('Arxivat', 'Arxivada')}: només ${p.g('el', 'la')} veu qui és mestre.`
+          ? `${p.g('Arxivat', 'Arxivada')}: només ${definicio.arxivada ? 'hi entra' : `${p.g('el', 'la')} veu`} qui és mestre.`
           : hiHasEntrat(sessio)
       }
     >

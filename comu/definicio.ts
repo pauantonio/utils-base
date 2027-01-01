@@ -10,6 +10,8 @@ export interface Definicio {
   reservades?: string[]
   /** Què pot fer qui modera. Sense això, l'eina no té aquest rol. */
   moderacio?: string
+  /** Què en veu la gent quan està arxivada. Sense això, res: l'eina la tanca amb `visible`. */
+  arxivada?: string
 }
 
 export type Rol = 'propietat' | 'administracio' | 'moderacio'

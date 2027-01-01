@@ -228,7 +228,7 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
       {arxivades.length > 0 && (
         <Seccio
           titol={p.g('Arxivats', 'Arxivades')}
-          detall={`Només ${p.g('els', 'les')} veu qui és mestre. ${p.g('Els', 'Les')} pots anar preparant abans de ${p.g('tornar-los', 'tornar-les')} a obrir.`}
+          detall={`${definicio.arxivada ? 'Al seu panell només hi entra' : `Només ${p.g('els', 'les')} veu`} qui és mestre. ${p.g('Els', 'Les')} pots anar preparant abans de ${p.g('tornar-los', 'tornar-les')} a obrir.`}
         >
           <ul className="ut-llista ut-llista--tancada">
             {arxivades.map((instancia) => (
@@ -382,8 +382,10 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
           }
         >
           <p>
-            Ningú no podrà veure «{obert.instancia.nom}» ni entrar al seu panell, menys qui és
-            mestre. No s'esborra res: {p.g('el', 'la')} pots desarxivar quan vulguis.
+            {definicio.arxivada
+              ? `${definicio.arxivada} Al panell de «${obert.instancia.nom}» només hi podrà entrar qui és mestre.`
+              : `Ningú no podrà veure «${obert.instancia.nom}» ni entrar al seu panell, menys qui és mestre.`}{' '}
+            No s'esborra res: {p.g('el', 'la')} pots desarxivar quan vulguis.
           </p>
         </Confirma>
       )}

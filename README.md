@@ -135,7 +135,8 @@ També rep `recarrega`, per cridar-la quan la pàgina ha canviat el nom de la in
 ## A les funcions de l'eina
 
 ```ts
-// El que veu tothom. Una instància arxivada només la veu qui és mestre.
+// El que veu tothom. Una instància arxivada només la veu qui és mestre. Si en la teva eina n'ha
+// de quedar alguna cosa a la vista, digues quina a `definicio.arxivada`, i la gestió ho explicarà.
 const instancia = await base.visible(request, adreca)
 if (instancia instanceof Response) return instancia
 
