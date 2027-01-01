@@ -12,8 +12,12 @@
   },
   "exports": {
     ".": "./src/index.tsx",
-    "./base.css": "./src/base.css"
+    "./base.css": "./src/base.css",
+    "./ruta": "./src/ruta.ts"
   },
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "dev": "vite exemple",
     "build": "vite build exemple",

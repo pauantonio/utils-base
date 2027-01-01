@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aAdreca, paraules, potFer } from '../comu/definicio'
+import { rutaDeBase } from '../src/ruta'
 
 describe('les paraules', () => {
   const de = (nom: string, genere: 'm' | 'f', elisio?: boolean) => {
@@ -32,4 +33,13 @@ it('els rols van de més a menys', () => {
   expect(potFer('administracio', 'propietat')).toBe(false)
   expect(potFer('administracio', 'moderacio')).toBe(true)
   expect(potFer(null, 'moderacio')).toBe(false)
+})
+
+it("distingeix les adreces de l'administració de les de l'eina", () => {
+  expect(rutaDeBase('/gestio')).toEqual({ que: 'gestio' })
+  expect(rutaDeBase('/convit/')).toEqual({ que: 'convit' })
+  expect(rutaDeBase('/Mar/admin')).toEqual({ que: 'panell', instancia: 'mar', pagina: '' })
+  expect(rutaDeBase('/mar/admin/acces')).toMatchObject({ pagina: 'acces' })
+  for (const una of ['/', '/mar', '/admin', '/mar/altra', '/mar/admin/acces/x'])
+    expect(rutaDeBase(una), una).toBeNull()
 })

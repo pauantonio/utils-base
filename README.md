@@ -89,6 +89,16 @@ rutaDeBase(location.pathname) ? (
 )
 ```
 
+Perquè qui només fa servir l'eina no es baixi l'administració, posa cada part en un fitxer i tria amb `rutaDeBase`, que també és a `@utils/base/ruta` sense cap pantalla:
+
+```tsx
+import { rutaDeBase } from '@utils/base/ruta'
+
+void (rutaDeBase(location.pathname) ? import('./administracio') : import('./eina'))
+```
+
+A `vite.config`, `resolve: { dedupe: ['react', 'react-dom'] }` evita que, si l'eina va amb un React més vell que el d'aquest repositori, n'hi hagi dos alhora.
+
 **`vercel.json`**: les adreces són de la pàgina, no fitxers.
 
 ```json
