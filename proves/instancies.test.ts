@@ -45,6 +45,22 @@ describe('les instàncies', () => {
       expect(await amb(dolenta), dolenta).toBe(400)
   })
 
+  it("l'eina en pot canviar el nom, i queda apuntat", async () => {
+    await e.mestre.fes('crea', { nom: 'Bosc', adreca: 'bosc', pin: true })
+    const acces = await e.base.exigeix(e.mestre.peticio('POST', '/'), 'bosc', 'administracio')
+    if (acces instanceof Response) throw new Error('No hi entra')
+    for (const dolent of ['', '  ', 'x'.repeat(81), undefined, 3])
+      expect((await e.base.canviaNom(acces, dolent))?.status).toBe(400)
+    expect(await e.base.canviaNom(acces, 'Bosc')).toBeNull()
+    expect(await e.base.canviaNom(acces, ' Bosc 2027 ')).toBeNull()
+    expect((await e.mestre.llegeix('estat', 'bosc')).cos.instancia.nom).toBe('Bosc 2027')
+    const { registre } = (await e.mestre.llegeix('registre', 'bosc')).cos
+    expect(registre.map(({ que }: { que: string }) => que)).toEqual([
+      'ha canviat el nom a «Bosc 2027»',
+      'ha creat el casal',
+    ])
+  })
+
   it("l'adreça vella hi continua portant, i no la pot agafar ningú més", async () => {
     await e.mestre.fes('canvia', { nom: 'Mar 2027', adreca: 'platja' }, 'mar')
     expect((await e.obre().llegeix('estat', 'mar')).cos.instancia).toEqual({

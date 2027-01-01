@@ -12,6 +12,11 @@ import { Registre } from './Registre'
 export interface PropsDePagina {
   instancia: InstanciaVista
   sessio: Sessio & { rol: Rol | 'mestre' }
+  /**
+   * Torna a llegir qui hi ha entrat i el nom de la instància, sense treure la pàgina. Per a quan
+   * el nom ha canviat o una funció de l'eina respon 401: llavors surt la pantalla d'entrar.
+   */
+  recarrega: () => Promise<void>
 }
 
 /** Una pàgina del panell que posa l'eina */
@@ -160,7 +165,11 @@ export function Panell({
           <Compte persona={sessio.persona} />
         </main>
       ) : mostrada && 'Contingut' in mostrada ? (
-        <mostrada.Contingut instancia={instancia} sessio={{ ...sessio, rol }} />
+        <mostrada.Contingut
+          instancia={instancia}
+          sessio={{ ...sessio, rol }}
+          recarrega={recarrega}
+        />
       ) : mostrada?.adreca === 'acces' ? (
         <Acces definicio={definicio} instancia={instancia.adreca} />
       ) : mostrada?.adreca === 'registre' ? (

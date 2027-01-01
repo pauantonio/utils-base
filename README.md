@@ -118,6 +118,8 @@ function Preus({ instancia, sessio }: PropsDePagina) {
 }
 ```
 
+També rep `recarrega`, per cridar-la quan la pàgina ha canviat el nom de la instància o quan una funció de l'eina respon 401: si la sessió ha caducat, surt la pantalla d'entrar.
+
 `ub-cos` és la columna i `ub-formulari`, l'amplada dels formularis. La resta són peces d'`utils-estil`.
 
 ## A les funcions de l'eina
@@ -131,6 +133,13 @@ if (instancia instanceof Response) return instancia
 const acces = await base.exigeix(request, adreca, 'administracio')
 if (acces instanceof Response) return acces
 await base.apunta(acces, 'ha desat els preus')
+```
+
+Si el nom de la instància també és el títol que veu tothom, no el desis dos cops: llegeix `instancia.nom`, i que la pàgina el canviï amb `canviaNom`.
+
+```ts
+const dolent = await base.canviaNom(acces, cos.titol)
+if (dolent) return dolent
 ```
 
 El `rol` d'una pàgina només l'amaga. Qui ho impedeix de debò és `exigeix`, i ha de ser a cada funció que llegeixi o canviï res del panell.

@@ -848,6 +848,23 @@ export function creaBase({ definicio, consulta: demana, enCrear }: Opcions) {
       return publica(instancia)
     },
 
+    /**
+     * Canvia el nom de la instància des d'una pàgina de l'eina, per a quan també és el títol que
+     * veu tothom. Torna la resposta que s'ha d'enviar si el nom no és bo.
+     */
+    async canviaNom({ instancia, qui }: Acces, valor: unknown): Promise<Response | null> {
+      try {
+        const nom = llegeixNom(valor)
+        if (nom === instancia.nom) return null
+        await consulta('UPDATE base.instancies SET nom = $2 WHERE id = $1', [instancia.id, nom])
+        await apunta(instancia, qui, `ha canviat el nom a «${nom}»`)
+        return null
+      } catch (error) {
+        if (error instanceof Problema) return deProblema(error)
+        throw error
+      }
+    },
+
     /** Afegeix una línia al registre: `base.apunta(acces, 'ha desat els preus')` */
     apunta: (acces: Acces, que: string) => apunta(acces.instancia, acces.qui, que),
 
