@@ -341,6 +341,27 @@ export function creaBase({ definicio, consulta: demana, enCrear }: Opcions) {
       },
     },
 
+    /** Per sempre, amb tot el que l'eina hi tingui lligat. Abans ha d'estar arxivada. */
+    esborra: {
+      metode: 'POST',
+      per: 'mestre',
+      async fes({ cos, instancia }) {
+        if (!instancia) throw new Problema(404, NO_HI_ES)
+        if (!instancia.arxivada) throw new Problema(409, `Abans has d'arxivar ${p.el}.`)
+        if (text(cos.adreca) !== instancia.adreca)
+          throw new Problema(400, "L'adreça no és aquesta. No s'ha esborrat res.")
+        // Qui només entrava aquí es queda sense compte, com quan se li treu l'últim accés
+        await consulta(
+          `WITH sense AS (DELETE FROM base.persones p WHERE NOT mestre
+             AND EXISTS (SELECT 1 FROM base.accessos WHERE persona_id = p.id AND instancia_id = $1)
+             AND NOT EXISTS (SELECT 1 FROM base.accessos WHERE persona_id = p.id AND instancia_id <> $1))
+           DELETE FROM base.instancies WHERE id = $1 AND arxivada IS NOT NULL`,
+          [instancia.id],
+        )
+        return {}
+      },
+    },
+
     // Qui hi entra
 
     acces: {

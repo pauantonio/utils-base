@@ -4,7 +4,7 @@ L'administració de les eines d'utils.cat que tenen instàncies: diversos casals
 
 Què hi posa:
 
-- **`/gestio`**: totes les instàncies. Crear-ne, canviar-ne el nom i l'adreça, i arxivar-les.
+- **`/gestio`**: totes les instàncies. Crear-ne, canviar-ne el nom i l'adreça, arxivar-les i esborrar les arxivades.
 - **`/<instància>/admin`**: el marc del panell, amb les pàgines «Qui hi entra», «Registre» i «El teu compte».
 - **`/convit#…`**: els enllaços per fer un compte o canviar la contrasenya.
 - **`/api/base`**: una sola funció de Vercel per a tot això.
@@ -32,7 +32,7 @@ La plantilla, amb `--dades`, ja porta el que hi ha d'haver abans: Neon, Drizzle 
 
 ```sh
 git submodule add https://github.com/pauantonio/utils-base.git compartit/base
-git -C compartit/base checkout v0.1.0
+git -C compartit/base checkout v0.2.0
 npm install @utils/base
 ```
 
@@ -154,7 +154,7 @@ if (dolent) return dolent
 
 El `rol` d'una pàgina només l'amaga. Qui ho impedeix de debò és `exigeix`, i ha de ser a cada funció que llegeixi o canviï res del panell.
 
-Les taules de l'eina es lliguen a `base.instancies (id)`. Amb Drizzle, a l'esquema i **sense exportar-la**, perquè les migracions de l'eina no la vulguin crear:
+Les taules de l'eina es lliguen a `base.instancies (id)`, sempre amb `onDelete: 'cascade'`: esborrar una instància ho ha d'esborrar tot. Amb Drizzle, a l'esquema i **sense exportar-la**, perquè les migracions de l'eina no la vulguin crear:
 
 ```ts
 const instancies = pgSchema('base').table('instancies', { id: integer().primaryKey() })

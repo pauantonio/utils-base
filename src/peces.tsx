@@ -210,6 +210,7 @@ export function Confirma({
 export function FullFormulari({
   titol,
   si,
+  perill,
   enviant,
   atura,
   focus,
@@ -219,6 +220,8 @@ export function FullFormulari({
 }: {
   titol: string
   si: string
+  /** No es pot desfer */
+  perill?: boolean
   enviant: boolean
   /** Encara no es pot enviar */
   atura?: boolean
@@ -238,7 +241,7 @@ export function FullFormulari({
           <Boto segon onClick={tanca}>
             Deixa-ho
           </Boto>
-          <Boto type="submit" form={id} ocupat={enviant} disabled={atura}>
+          <Boto type="submit" form={id} perill={perill} ocupat={enviant} disabled={atura}>
             {si}
           </Boto>
         </>

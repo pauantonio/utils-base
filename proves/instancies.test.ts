@@ -182,4 +182,27 @@ describe('les migracions', () => {
     const { consulta } = await bdNova('')
     expect(await consulta('SELECT * FROM base.mestre')).toEqual([])
   })
+  it("s'esborra per sempre només si està arxivada i se n'escriu l'adreça", async () => {
+    await e.mestre.fes('crea', { nom: 'Fang', adreca: 'fang', pin: true })
+    await e.mestre.fes('crea', { nom: 'Sorra', adreca: 'sorra', pin: true })
+    await e.persona('fina', 'fang', 'propietat')
+    const dos = await e.persona('dora', 'fang', 'administracio')
+    const { cos } = await e.mestre.fes('convida', { nom: 'dora', rol: 'administracio' }, 'sorra')
+    await dos.fes('accepta', { token: cos.convit })
+
+    const esborra = async (adreca?: string) =>
+      (await e.mestre.fes('esborra', { adreca }, 'fang')).estat
+    expect(await esborra('fang')).toBe(409)
+    await e.mestre.fes('arxiva', { arxivada: true }, 'fang')
+    expect(await esborra()).toBe(400)
+    expect(await esborra('sorra')).toBe(400)
+    expect(await esborra('fang')).toBe(200)
+
+    expect((await e.mestre.llegeix('estat', 'fang')).estat).toBe(404)
+    // El compte de qui no entrava enlloc més se'n va; el de qui entra a un altre lloc, no
+    expect(await e.idDe('fina')).toBeUndefined()
+    expect((await dos.llegeix('les-meves')).cos.instancies).toHaveLength(1)
+    // L'adreça torna a estar lliure
+    expect((await e.mestre.fes('crea', { nom: 'Fang', adreca: 'fang', pin: true })).estat).toBe(200)
+  })
 })

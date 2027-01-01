@@ -1,6 +1,6 @@
 {
   "name": "@utils/base",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Administració amb instàncies per a les eines d'utils.cat",
   "private": true,
   "type": "module",

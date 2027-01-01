@@ -63,6 +63,7 @@ describe('qui pot fer què', () => {
         'contrasenya-mestre',
         'convida-mestre',
         'crea',
+        'esborra',
         'instancies',
         'mestres',
         'pin-mestre',

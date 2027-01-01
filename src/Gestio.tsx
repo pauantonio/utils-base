@@ -50,7 +50,7 @@ interface Mestres {
 
 type Obert =
   | { que: 'crea' | 'convida' }
-  | { que: 'canvia' | 'arxiva'; instancia: Instancia }
+  | { que: 'canvia' | 'arxiva' | 'esborra'; instancia: Instancia }
   | { que: 'treu' | 'contrasenya'; mestre: Mestre }
   | null
 
@@ -149,6 +149,7 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
   const [obert, setObert] = useState<Obert>(null)
   const { nota, anota } = useNota()
   const [nomMestre, setNomMestre] = useState('')
+  const [confirmada, setConfirmada] = useState('')
   const enviament = useEnviament()
   const primer = useRef<HTMLInputElement>(null)
 
@@ -166,6 +167,7 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
   const obre = (nou: Obert) => {
     enviament.setError('')
     setNomMestre('')
+    setConfirmada('')
     setObert(nou)
   }
   const tanca = () => obre(null)
@@ -249,6 +251,14 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
                 >
                   {p.g("Desarxiva'l", 'Desarxiva-la')}
                 </Accio>
+                <MenuOpcions nom={`Opcions de ${instancia.nom}`}>
+                  <Opcio onClick={() => obre({ que: 'canvia', instancia })}>
+                    Canvia el nom o l'adreça
+                  </Opcio>
+                  <Opcio perill onClick={() => obre({ que: 'esborra', instancia })}>
+                    {p.g("Esborra'l", 'Esborra-la')} per sempre
+                  </Opcio>
+                </MenuOpcions>
               </li>
             ))}
           </ul>
@@ -376,6 +386,45 @@ function Totes({ definicio, obre: obreNom, enCrear, compte }: PropsGestio & { co
             mestre. No s'esborra res: {p.g('el', 'la')} pots desarxivar quan vulguis.
           </p>
         </Confirma>
+      )}
+      {obert?.que === 'esborra' && (
+        <FullFormulari
+          titol={`Esborrar ${p.el} per sempre?`}
+          si={p.g("Esborra'l", 'Esborra-la')}
+          perill
+          enviant={enviament.enviant}
+          atura={confirmada.trim() !== obert.instancia.adreca}
+          focus={primer}
+          tanca={tanca}
+          envia={() =>
+            void envia('esborra', { adreca: confirmada.trim() }, obert.instancia.adreca, () => (
+              <p>«{obert.instancia.nom}» ja no hi és.</p>
+            ))
+          }
+        >
+          <p>
+            S'esborrarà «{obert.instancia.nom}» amb totes les seves dades i els comptes de qui només
+            entrava aquí. No es pot desfer.
+          </p>
+          <Camp
+            etiqueta="Adreça"
+            ajuda={`Per confirmar-ho, escriu ${obert.instancia.adreca}`}
+            error={enviament.error || undefined}
+          >
+            {(camp) => (
+              <input
+                {...camp}
+                ref={primer}
+                value={confirmada}
+                onChange={(e) => setConfirmada(e.target.value)}
+                required
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            )}
+          </Camp>
+        </FullFormulari>
       )}
       {obert?.que === 'convida' && (
         <FullFormulari
